@@ -14,6 +14,12 @@ for r in rows:
 figures = s[s.index("const FIGURES=") + len("const FIGURES="):s.index("\n};") + 2]
 json.loads(figures)
 assert "PLANES" not in s, "aircraft data must not return"
+block = s[s.index("const SOURCES=") + len("const SOURCES="):]
+sources = json.loads(block[:block.index(";\n")])
+live = {r[1] + "|" + r[3] for r in rows if r[4] != "unk"}
+assert set(sources) <= live, "source listed for someone not reported"
+for name in sources.values():
+    assert len(name) <= 60 and not re.search(r"https?:|www\.|/|<", name), name
 script = s[s.index("<script>") + 8:s.index("</script>")]
 if shutil.which("node"):
     subprocess.run(["node", "--check", "-"], input=script, text=True, check=True)
