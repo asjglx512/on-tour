@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On Tour</title>
+<style>
+:root{--bg:#f7f4ec;--ink:#141210;--mute:#5f5a52;--rule:#141210;--hair:#c9c2b3;--red:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#141210;--ink:#eee9df;--mute:#a49e92;--rule:#eee9df;--hair:#3b362f;--red:#ff6b5e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Iowan Old Style",Palatino,Georgia,serif}
+header,main{max-width:1040px;margin:auto;padding:0 24px}
+header{padding-top:28px}
+header>div{border-top:6px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px 0 14px}
+h1{margin:0;font:700 clamp(56px,13vw,132px)/.92 "Gill Sans","Gill Sans MT",sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+header p{margin:10px 0 0;font-style:italic;max-width:640px}
+.bar{display:flex;flex-wrap:wrap;gap:4px 22px;margin:14px 0}
+button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:4px 0}
+button{cursor:pointer;border-bottom:3px solid transparent}
+button[aria-pressed=true]{border-color:var(--red)}
+input{flex:1;min-width:200px;border-bottom:1px solid var(--rule)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+p{color:var(--mute)}
+header p{color:var(--ink)}
+#count{font-size:14px;font-style:italic}
+h3{font:700 22px/1 "Gill Sans","Gill Sans MT",sans-serif;text-transform:uppercase;letter-spacing:.14em;margin:40px 0 0;padding:0 0 8px;border-bottom:3px solid var(--rule)}
+.grid{columns:3 280px;column-gap:36px;column-rule:1px solid var(--hair)}
+article{break-inside:avoid;padding:12px 0;border-bottom:1px solid var(--hair)}
+.band{display:flex;align-items:center;gap:10px}
+.flag{font-size:30px;line-height:1}
+.country{font:700 15px/1.2 "Gill Sans","Gill Sans MT",sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.person{display:grid;grid-template-columns:1fr auto;column-gap:12px;margin-top:6px}
+.person>*{grid-column:1}
+h2{font-size:18px;font-weight:400;line-height:1.25;margin:0}
+.title{font:700 13px/1.3 "Gill Sans","Gill Sans MT",sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--red)}
+.where{grid-column:2;grid-row:1/span 2;align-self:center;text-align:right;font-size:14px}
+.transit{color:var(--red);font-style:italic}
+.away{color:var(--red);font-weight:700}
+.unk{color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.person>.note{grid-column:1/-1}
+footer{margin-top:48px;border-top:6px solid var(--rule);padding-bottom:32px}
+footer h3{border:0;margin-top:14px}
+button.country{border:0;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px}
+dialog{background:var(--bg);color:var(--ink);border:0;border-top:6px solid var(--rule);width:min(520px,92vw);padding:18px 24px}
+dialog::backdrop{background:#0009}
+dialog form{float:right}
+dialog h4{margin:22px 0 4px;padding-bottom:6px;border-bottom:3px solid var(--rule);text-transform:uppercase;letter-spacing:.1em}
+dialog ul{list-style:none;margin:0;padding:0}
+dialog li{padding:8px 0;border-bottom:1px solid var(--hair)}
+#movers ul{list-style:none;margin:0;padding:0}
+#movers li{padding:7px 0;border-bottom:1px solid var(--hair)}
+#movers .away{float:right;padding-left:12px}
+footer a{color:inherit;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<header><div>
+<h1>On Tour</h1>
+<p>World leaders' whereabouts from public reporting, as of <strong>30 December 2026</strong>. Updated daily. Unofficial, compiled by AI and not checked by a person, so it may be wrong.</p>
+</div></header>
+<main>
+<section id="movers"></section>
+<div class="bar" id="filters"></div>
+<div class="bar"><input id="q" type="search" placeholder="Search by name or country" aria-label="Search"></div>
+<p id="count" aria-live="polite"></p>
+<p class="note">A dash means nothing has been reported.</p>
+<div id="list"></div>
+<footer class="note">
+<p><a href="sources.html">Disclaimer and sources</a></p>
+</footer>
+<dialog id="sheet" aria-label="Country details"></dialog>
+</main>
+<script>
+// [flag, country, name, role, status, place travelled to, announced future trip]
+const data=[
+["🇦🇷","Argentina","Javier Milei","President","away","United States","Switzerland"],
+["🇧🇴","Bolivia","Rodrigo Paz Pereira","President","away","United States"],
+["🇩🇴","Dominican Republic","Luis Abinader","President","away","United States"],
+["🇸🇻","El Salvador","Nayib Bukele","President","away","United States"],
+["🇬🇾","Guyana","Irfaan Ali","President","away","United States"],
+["🇵🇦","Panama","José Raúl Mulino","President","away","United States"],
+["🇹🇹","Trinidad and Tobago","Kamla Persad-Bissessar","Prime Minister","away","United States"],
+["🇺🇸","United States","Donald Trump","President","home"],
+["🇸🇦","Saudi Arabia","Mohammed bin Salman","Crown Prince and Prime Minister","home"],
+["🇮🇳","India","Droupadi Murmu","President","home"],
+["🇬🇧","United Kingdom","Charles III","King","unk","","Spain"],
+["🇪🇨","Ecuador","Daniel Noboa","President","home"],
+["🇨🇴","Colombia","Abelardo de la Espriella","President","home"],
+["🇫🇷","France","Emmanuel Macron","President","unk"],
+["🇮🇳","India","Narendra Modi","Prime Minister","home"],
+["🇺🇦","Ukraine","Volodymyr Zelensky","President","home"],
+["🇮🇱","Israel","Gadi Eisenkot","Prime Minister","home"],
+["🇬🇧","United Kingdom","Andy Burnham","Prime Minister","unk"],
+["🇨🇦","Canada","Mark Carney","Prime Minister","unk"],
+["🇦🇺","Australia","Anthony Albanese","Prime Minister","unk"],
+["🇯🇵","Japan","Sanae Takaichi","Prime Minister","home"],
+["🇯🇵","Japan","Naruhito","Emperor","unk"],
+["🇨🇳","China","Xi Jinping","President","home"],
+["🇷🇺","Russia","Vladimir Putin","President","unk"],
+["🇩🇪","Germany","Friedrich Merz","Chancellor","unk"],
+["🇮🇹","Italy","Giorgia Meloni","Prime Minister","unk"],
+["🇪🇸","Spain","Felipe VI","King","unk"],
+["🇪🇸","Spain","Pedro Sánchez","Acting Prime Minister","away","France"],
+["🇩🇰","Denmark","Frederik X","King","unk"],
+["🇳🇱","Netherlands","Willem-Alexander","King","unk"],
+["🇸🇦","Saudi Arabia","Salman","King","unk"],
+["🇴🇲","Oman","Haitham bin Tariq","Sultan","unk"],
+["🇹🇭","Thailand","Vajiralongkorn","King","unk"],
+["🇧🇷","Brazil","Luiz Inácio Lula da Silva","President","unk"],
+["🇲🇽","Mexico","Claudia Sheinbaum","President","home"],
+["🇹🇷","Turkey","Recep Tayyip Erdoğan","President","home"],
+["🇮🇩","Indonesia","Prabowo Subianto","President","unk"],
+["🇰🇷","South Korea","Lee Jae Myung","President","home","","Japan"],
+["🇿🇦","South Africa","Cyril Ramaphosa","President","unk"],
+["🇩🇿","Algeria","Abdelmadjid Tebboune","President","unk"],
+["🇦🇴","Angola","João Lourenço","President","unk"],
+["🇧🇯","Benin","Romuald Wadagni","President","unk"],
+["🇧🇼","Botswana","Duma Boko","President","unk"],
+["🇧🇫","Burkina Faso","Ibrahim Traoré","President","unk"],
+["🇧🇮","Burundi","Évariste Ndayishimiye","President","unk"],
+["🇨🇻","Cabo Verde","José Maria Neves","President","unk"],
+["🇨🇲","Cameroon","Paul Biya","President","unk"],
+["🇨🇫","Central African Republic","Faustin-Archange Touadéra","President","unk"],
+["🇹🇩","Chad","Mahamat Déby","President","unk"],
+["🇰🇲","Comoros","Azali Assoumani","President","unk"],
+["🇨🇬","Congo","Denis Sassou Nguesso","President","unk"],
+["🇨🇩","DR Congo","Félix Tshisekedi","President","unk"],
+["🇨🇮","Côte d'Ivoire","Alassane Ouattara","President","unk"],
+["🇩🇯","Djibouti","Ismaïl Omar Guelleh","President","unk"],
+["🇪🇬","Egypt","Abdel Fattah el-Sisi","President","unk"],
+["🇬🇶","Equatorial Guinea","Teodoro Obiang","President","unk"],
+["🇪🇷","Eritrea","Isaias Afwerki","President","unk"],
+["🇸🇿","Eswatini","Mswati III","King","unk"],
+["🇪🇹","Ethiopia","Abiy Ahmed","Prime Minister","unk"],
+["🇬🇦","Gabon","Brice Oligui Nguema","President","unk"],
+["🇬🇲","Gambia","Adama Barrow","President","unk"],
+["🇬🇭","Ghana","John Mahama","President","unk"],
+["🇬🇳","Guinea","Mamady Doumbouya","President","unk"],
+["🇬🇼","Guinea-Bissau","Horta N'Tam","Transitional President","unk"],
+["🇰🇪","Kenya","William Ruto","President","home"],
+["🇱🇸","Lesotho","Letsie III","King","unk"],
+["🇱🇷","Liberia","Joseph Boakai","President","unk"],
+["🇱🇾","Libya","Mohamed al-Menfi","Chairman, Presidential Council","unk"],
+["🇲🇬","Madagascar","Michael Randrianirina","President","unk"],
+["🇲🇼","Malawi","Peter Mutharika","President","unk"],
+["🇲🇱","Mali","Assimi Goïta","President","unk"],
+["🇲🇷","Mauritania","Mohamed Ould Ghazouani","President","unk"],
+["🇲🇺","Mauritius","Navin Ramgoolam","Prime Minister","unk"],
+["🇲🇦","Morocco","Mohammed VI","King","unk"],
+["🇲🇿","Mozambique","Daniel Chapo","President","unk"],
+["🇳🇦","Namibia","Netumbo Nandi-Ndaitwah","President","unk"],
+["🇳🇪","Niger","Abdourahamane Tchiani","President","unk"],
+["🇳🇬","Nigeria","Bola Tinubu","President","home"],
+["🇷🇼","Rwanda","Paul Kagame","President","unk"],
+["🇸🇹","São Tomé and Príncipe","Carlos Vila Nova","President","unk"],
+["🇸🇳","Senegal","Bassirou Diomaye Faye","President","unk"],
+["🇸🇨","Seychelles","Patrick Herminie","President","unk"],
+["🇸🇱","Sierra Leone","Julius Maada Bio","President","unk"],
+["🇸🇴","Somalia","Hassan Sheikh Mohamud","President","unk"],
+["🇸🇸","South Sudan","Salva Kiir","President","unk"],
+["🇸🇩","Sudan","Abdel Fattah al-Burhan","Head of State","unk"],
+["🇹🇿","Tanzania","Samia Suluhu Hassan","President","unk"],
+["🇹🇬","Togo","Faure Gnassingbé","President of the Council","unk"],
+["🇹🇳","Tunisia","Kais Saied","President","unk"],
+["🇺🇬","Uganda","Yoweri Museveni","President","unk"],
+["🇿🇲","Zambia","Hakainde Hichilema","President","unk"],
+["🇿🇼","Zimbabwe","Emmerson Mnangagwa","President","unk"],
+["🇦🇫","Afghanistan","Hibatullah Akhundzada","Supreme Leader","unk"],
+["🇦🇲","Armenia","Nikol Pashinyan","Prime Minister","unk"],
+["🇦🇿","Azerbaijan","Ilham Aliyev","President","unk"],
+["🇧🇩","Bangladesh","Tarique Rahman","Prime Minister","unk"],
+["🇧🇹","Bhutan","Jigme Khesar Namgyel Wangchuck","King","unk"],
+["🇧🇳","Brunei","Hassanal Bolkiah","Sultan","unk"],
+["🇰🇭","Cambodia","Hun Manet","Prime Minister","unk"],
+["🇬🇪","Georgia","Irakli Kobakhidze","Prime Minister","unk"],
+["🇰🇿","Kazakhstan","Kassym-Jomart Tokayev","President","unk"],
+["🇰🇬","Kyrgyzstan","Sadyr Japarov","President","unk"],
+["🇱🇦","Laos","Thongloun Sisoulith","President","unk"],
+["🇲🇾","Malaysia","Anwar Ibrahim","Prime Minister","unk"],
+["🇲🇻","Maldives","Mohamed Muizzu","President","unk"],
+["🇲🇳","Mongolia","Ukhnaagiin Khürelsükh","President","unk"],
+["🇲🇲","Myanmar","Min Aung Hlaing","President","unk"],
+["🇳🇵","Nepal","Balendra Shah","Prime Minister","unk"],
+["🇰🇵","North Korea","Kim Jong Un","Supreme Leader","unk"],
+["🇵🇰","Pakistan","Shehbaz Sharif","Prime Minister","unk"],
+["🇵🇭","Philippines","Ferdinand Marcos Jr.","President","unk"],
+["🇸🇬","Singapore","Lawrence Wong","Prime Minister","unk"],
+["🇱🇰","Sri Lanka","Anura Kumara Dissanayake","President","unk"],
+["🇹🇯","Tajikistan","Emomali Rahmon","President","unk"],
+["🇹🇱","Timor-Leste","José Ramos-Horta","President","unk"],
+["🇹🇲","Turkmenistan","Serdar Berdimuhamedov","President","unk"],
+["🇺🇿","Uzbekistan","Shavkat Mirziyoyev","President","unk"],
+["🇻🇳","Vietnam","To Lam","President","unk"],
+["🇧🇭","Bahrain","Hamad bin Isa Al Khalifa","King","unk"],
+["🇮🇷","Iran","Mojtaba Khamenei","Supreme Leader","unk"],
+["🇮🇶","Iraq","Ali al-Zaidi","Prime Minister","home"],
+["🇯🇴","Jordan","Abdullah II","King","unk"],
+["🇰🇼","Kuwait","Mishal Al-Ahmad","Emir","unk"],
+["🇱🇧","Lebanon","Joseph Aoun","President","home"],
+["🇵🇸","Palestine","Mahmoud Abbas","President","unk"],
+["🇶🇦","Qatar","Tamim bin Hamad","Emir","unk"],
+["🇸🇾","Syria","Ahmed al-Sharaa","President","unk"],
+["🇦🇪","United Arab Emirates","Mohamed bin Zayed","President","unk"],
+["🇾🇪","Yemen","Rashad al-Alimi","Chairman, Presidential Council","unk"],
+["🇦🇱","Albania","Edi Rama","Prime Minister","unk"],
+["🇦🇩","Andorra","Xavier Espot","Head of Government","unk"],
+["🇦🇹","Austria","Christian Stocker","Chancellor","unk"],
+["🇧🇾","Belarus","Alexander Lukashenko","President","unk"],
+["🇧🇪","Belgium","Bart De Wever","Prime Minister","unk"],
+["🇧🇦","Bosnia and Herzegovina","Three-member Presidency","Presidency","unk"],
+["🇧🇬","Bulgaria","Rumen Radev","Prime Minister","unk"],
+["🇭🇷","Croatia","Andrej Plenković","Prime Minister","unk"],
+["🇨🇾","Cyprus","Nikos Christodoulides","President","unk"],
+["🇨🇿","Czechia","Andrej Babiš","Prime Minister","unk"],
+["🇪🇪","Estonia","Kristen Michal","Prime Minister","unk"],
+["🇫🇮","Finland","Alexander Stubb","President","unk"],
+["🇬🇷","Greece","Kyriakos Mitsotakis","Prime Minister","unk"],
+["🇭🇺","Hungary","Péter Magyar","Prime Minister","unk"],
+["🇮🇸","Iceland","Kristrún Frostadóttir","Prime Minister","unk"],
+["🇮🇪","Ireland","Micheál Martin","Taoiseach","unk"],
+["🇱🇻","Latvia","Andris Kulbergs","Prime Minister","unk"],
+["🇱🇮","Liechtenstein","Brigitte Haas","Prime Minister","unk"],
+["🇱🇹","Lithuania","Gitanas Nausėda","President","unk"],
+["🇱🇺","Luxembourg","Luc Frieden","Prime Minister","unk"],
+["🇲🇹","Malta","Robert Abela","Prime Minister","unk"],
+["🇲🇩","Moldova","Maia Sandu","President","unk"],
+["🇲🇨","Monaco","Albert II","Prince","unk"],
+["🇲🇪","Montenegro","Milojko Spajić","Prime Minister","unk"],
+["🇲🇰","North Macedonia","Hristijan Mickoski","Prime Minister","unk"],
+["🇳🇴","Norway","Jonas Gahr Støre","Prime Minister","unk"],
+["🇵🇱","Poland","Donald Tusk","Prime Minister","unk"],
+["🇵🇹","Portugal","António José Seguro","President","unk"],
+["🇷🇴","Romania","Nicușor Dan","President","unk"],
+["🇸🇲","San Marino","Captains Regent","Heads of State","unk"],
+["🇷🇸","Serbia","Name to be checked","Head of State","unk"],
+["🇸🇰","Slovakia","Robert Fico","Prime Minister","unk"],
+["🇸🇮","Slovenia","Janez Janša","Prime Minister","unk"],
+["🇸🇪","Sweden","Carl XVI Gustaf","King","unk"],
+["🇨🇭","Switzerland","Guy Parmelin","President","unk"],
+["🇻🇦","Vatican City","Leo XIV","Pope","unk"],
+["🇦🇬","Antigua and Barbuda","Gaston Browne","Prime Minister","unk"],
+["🇧🇸","Bahamas","Philip Davis","Prime Minister","unk"],
+["🇧🇧","Barbados","Mia Mottley","Prime Minister","unk"],
+["🇧🇿","Belize","Johnny Briceño","Prime Minister","unk"],
+["🇨🇷","Costa Rica","Laura Fernández","President","unk"],
+["🇨🇺","Cuba","Miguel Díaz-Canel","President","unk"],
+["🇩🇲","Dominica","Roosevelt Skerrit","Prime Minister","unk"],
+["🇬🇩","Grenada","Dickon Mitchell","Prime Minister","unk"],
+["🇬🇹","Guatemala","Bernardo Arévalo","President","unk"],
+["🇭🇹","Haiti","Alix Didier Fils-Aimé","Prime Minister","unk"],
+["🇭🇳","Honduras","Nasry Asfura","President","unk"],
+["🇯🇲","Jamaica","Andrew Holness","Prime Minister","unk"],
+["🇳🇮","Nicaragua","Daniel Ortega","Co-President","unk"],
+["🇰🇳","Saint Kitts and Nevis","Terrance Drew","Prime Minister","unk"],
+["🇱🇨","Saint Lucia","Philip J. Pierre","Prime Minister","unk"],
+["🇻🇨","Saint Vincent and the Grenadines","Godwin Friday","Prime Minister","unk"],
+["🇨🇱","Chile","José Antonio Kast","President","unk"],
+["🇵🇾","Paraguay","Santiago Peña","President","unk"],
+["🇵🇪","Peru","Keiko Fujimori","President","home"],
+["🇸🇷","Suriname","Jennifer Geerlings-Simons","President","unk"],
+["🇺🇾","Uruguay","Yamandú Orsi","President","unk"],
+["🇻🇪","Venezuela","Delcy Rodríguez","Acting President","unk"],
+["🇫🇯","Fiji","Sitiveni Rabuka","Prime Minister","unk"],
+["🇰🇮","Kiribati","Taneti Maamau","President","unk"],
+["🇲🇭","Marshall Islands","Hilda Heine","President","unk"],
+["🇫🇲","Micronesia","Wesley Simina","President","unk"],
+["🇳🇷","Nauru","David Adeang","President","unk"],
+["🇳🇿","New Zealand","Christopher Luxon","Caretaker Prime Minister","unk"],
+["🇵🇼","Palau","Surangel Whipps Jr.","President","unk"],
+["🇵🇬","Papua New Guinea","James Marape","Prime Minister","unk"],
+["🇼🇸","Samoa","Laaulialemalietoa Leuatea Schmidt","Prime Minister","unk"],
+["🇸🇧","Solomon Islands","Matthew Wale","Prime Minister","unk"],
+["🇹🇴","Tonga","Lord Fakafanua","Prime Minister","unk"],
+["🇹🇻","Tuvalu","Feleti Teo","Prime Minister","unk"],
+["🇻🇺","Vanuatu","Jotham Napat","Prime Minister","unk"]
+];
+const L={all:"Everyone",away:"Abroad",home:"At home",unk:"Not reported",transit:"In transit"},C={home:"--home",away:"--away",unk:"--unk",transit:"--red"};
+const REGIONS={
+"Africa":["South Africa","Algeria","Angola","Benin","Botswana","Burkina Faso","Burundi","Cabo Verde","Cameroon","Central African Republic","Chad","Comoros","Congo","DR Congo","Côte d'Ivoire","Djibouti","Egypt","Equatorial Guinea","Eritrea","Eswatini","Ethiopia","Gabon","Gambia","Ghana","Guinea","Guinea-Bissau","Kenya","Lesotho","Liberia","Libya","Madagascar","Malawi","Mali","Mauritania","Mauritius","Morocco","Mozambique","Namibia","Niger","Nigeria","Rwanda","São Tomé and Príncipe","Senegal","Seychelles","Sierra Leone","Somalia","South Sudan","Sudan","Tanzania","Togo","Tunisia","Uganda","Zambia","Zimbabwe"],
+"Asia":["India","Japan","China","Thailand","Indonesia","South Korea","Afghanistan","Armenia","Azerbaijan","Bangladesh","Bhutan","Brunei","Cambodia","Georgia","Kazakhstan","Kyrgyzstan","Laos","Malaysia","Maldives","Mongolia","Myanmar","Nepal","North Korea","Pakistan","Philippines","Singapore","Sri Lanka","Tajikistan","Timor-Leste","Turkmenistan","Uzbekistan","Vietnam"],
+"Middle East":["Israel","Saudi Arabia","Oman","Turkey","Bahrain","Iran","Iraq","Jordan","Kuwait","Lebanon","Palestine","Qatar","Syria","United Arab Emirates","Yemen"],
+"Europe":["United Kingdom","France","Ukraine","Russia","Germany","Italy","Spain","Denmark","Netherlands","Albania","Andorra","Austria","Belarus","Belgium","Bosnia and Herzegovina","Bulgaria","Croatia","Cyprus","Czechia","Estonia","Finland","Greece","Hungary","Iceland","Ireland","Latvia","Liechtenstein","Lithuania","Luxembourg","Malta","Moldova","Monaco","Montenegro","North Macedonia","Norway","Poland","Portugal","Romania","San Marino","Serbia","Slovakia","Slovenia","Sweden","Switzerland","Vatican City"],
+"North America":["United States","Canada","Mexico","Dominican Republic","El Salvador","Panama","Trinidad and Tobago","Antigua and Barbuda","Bahamas","Barbados","Belize","Costa Rica","Cuba","Dominica","Grenada","Guatemala","Haiti","Honduras","Jamaica","Nicaragua","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines"],
+"South America":["Argentina","Bolivia","Guyana","Ecuador","Colombia","Brazil","Chile","Paraguay","Peru","Suriname","Uruguay","Venezuela"],
+"Oceania":["Australia","Fiji","Kiribati","Marshall Islands","Micronesia","Nauru","New Zealand","Palau","Papua New Guinea","Samoa","Solomon Islands","Tonga","Tuvalu","Vanuatu"]};
+// Other prominent figures, [name, role, checked]. Refreshed by the daily check.
+const FIGURES={"United States":[["JD Vance","Vice President",1],["Marco Rubio","Secretary of State",1],["Mike Johnson","Speaker of the House",1],["John Thune","Senate Majority Leader",1],["Chuck Schumer","Senate Minority Leader",1],["Hakeem Jeffries","House Minority Leader",1]],"United Kingdom":[["John Healey","Chancellor of the Exchequer",1],["Ed Miliband","Foreign Secretary",1],["Shabana Mahmood","Home Secretary",1],["Wes Streeting","Defence Secretary",1],["Kemi Badenoch","Leader of the Opposition",0]],"France":[["Sébastien Lecornu","Prime Minister",1],["Jean-Noël Barrot","Foreign Minister",1]],"Germany":[["Lars Klingbeil","Vice Chancellor and Finance Minister",1],["Johann Wadephul","Foreign Minister",1]],"Italy":[["Antonio Tajani","Deputy Prime Minister and Foreign Minister",1],["Matteo Salvini","Deputy Prime Minister",1]],"Canada":[["Anita Anand","Foreign Minister",1],["Pierre Poilievre","Leader of the Opposition",1]],"Japan":[["Minoru Kihara","Chief Cabinet Secretary",1],["Toshimitsu Motegi","Foreign Minister",0]],"India":[["Amit Shah","Home Minister",0],["S. Jaishankar","External Affairs Minister",0],["Rahul Gandhi","Leader of the Opposition",0]],"Qatar":[["Mohammed bin Abdulrahman Al Thani","Foreign Minister",0]],"Turkmenistan":[["Raşit Meredow","Foreign Minister",0]],"Russia":[["Sergey Lavrov","Foreign Minister",0]],"United Arab Emirates":[["Abdullah bin Zayed Al Nahyan","Foreign Minister",1]],"Eritrea":[["Osman Saleh Mohammed","Foreign Minister",0]],"Marshall Islands":[["Kitlang Kabua","Foreign Minister",0]],"Cuba":[["Bruno Rodríguez Parrilla","Foreign Minister",0]],"Namibia":[["Netumbo Nandi-Ndaitwah","Foreign Minister",0]],"Tajikistan":[["Sirodjidin Aslov","Foreign Minister",0]],"Egypt":[["Badr Abdelatty","Foreign Minister",0]],"Vatican City":[["Paul Gallagher","Foreign Minister",0]],"Togo":[["Robert Dussey","Foreign Minister",0]],"Congo":[["Constant-Serge Bounda","Foreign Minister",0]],"Singapore":[["Vivian Balakrishnan","Foreign Minister",0]],"Cameroon":[["Lejeune Mbella Mbella","Foreign Minister",0]],"Slovenia":[["Tone Kajzer","Foreign Minister",0]],"Jamaica":[["Kamina Johnson-Smith","Foreign Minister",0]],"Laos":[["Saleumxay Kommasith","Foreign Minister",0]],"Jordan":[["Ayman al-Ṣafadī","Foreign Minister",1]],"Morocco":[["Nasser Bourita","Foreign Minister",0]],"Mozambique":[["Manuel José Gonçalves","Foreign Minister",0]],"Equatorial Guinea":[["Simeón Oyono","Foreign Minister",0]],"Antigua and Barbuda":[["Paul Chet Greene","Foreign Minister",0]],"Gambia":[["Mamadou Tangara","Foreign Minister",0]],"Central African Republic":[["Sylvie Baïpo-Temon","Foreign Minister",0]],"Croatia":[["Gordan Grlić-Radman","Foreign Minister",0]],"Tuvalu":[["Simon Kofe","Foreign Minister",0]],"Saudi Arabia":[["Faisal bin Farhan","Foreign Minister",0]],"Rwanda":[["Vincent Biruta","Foreign Minister",0]],"Finland":[["Elina Valtonen","Foreign Minister",0]],"San Marino":[["Luca Beccari","Foreign Minister",0]],"Bahrain":[["Abdullatif bin Rashid Al Zayani","Foreign Minister",0]],"Iraq":[["Fuad Hussein","Foreign Minister",1]],"Azerbaijan":[["Jeyhun Bayramov","Foreign Minister",0]],"Guyana":[["Hugh Todd","Foreign Minister",0]],"Oman":[["Badr bin Hamad Al Busaidi","Foreign Minister",1]],"Botswana":[["Lemogang Kwape","Foreign Minister",0]],"North Macedonia":[["Bujar Osmani","Foreign Minister",0]],"Angola":[["Tete António","Foreign Minister",0]],"Liberia":[["Dee-Maxwell Saah Kemaya Sr.","Foreign Minister",0]],"Seychelles":[["Sylvestre Radegonde","Foreign Minister",0]],"Ethiopia":[["Demeke Mekonnen","Foreign Minister",0]],"Cabo Verde":[["Rui Alberto de Figueiredo Soares","Foreign Minister",0]],"Mongolia":[["Batmunkh Battsetseg","Foreign Minister",0]],"Zimbabwe":[["Frederick Shava","Foreign Minister",0]],"Liechtenstein":[["Dominique Hasler","Foreign Minister",0]],"Vietnam":[["Bùi Thanh Sơn","Foreign Minister",0]],"Myanmar":[["Zin Mar Aung","Foreign Minister",0]],"Mali":[["Abdoulaye Diop","Foreign Minister",0]],"Uganda":[["Odongo Jeje Abubakhar","Foreign Minister",0]],"Saint Lucia":[["Alva Romanus Baptiste","Foreign Minister",0]],"Armenia":[["Ararat Mirzoyan","Foreign Minister",0]],"Palau":[["Gustav Aitaro","Foreign Minister",0]],"Afghanistan":[["Amir Khan Muttaqi","Foreign Minister",0]],"Bahamas":[["Fred Mitchell","Foreign Minister",0]],"Guinea":[["Mory Sandan Kouyaté","Foreign Minister",0]],"Haiti":[["Raina Forbin","Foreign Minister",0]],"Tonga":[["Fekitamoeloa 'Utoikamanu","Foreign Minister",0]],"Monaco":[["Isabelle Berro-Amadeï","Foreign Minister",0]],"Sudan":[["Mohi El-Din Salem","Foreign Minister",0]],"Honduras":[["Eduardo Enrique Reina","Foreign Minister",0]],"Malawi":[["Nancy Tembo","Foreign Minister",0]],"Guatemala":[["Mario Búcaro","Foreign Minister",0]],"Mauritania":[["Mohamed Salem Ould Merzoug","Foreign Minister",0]],"Malta":[["Ian Borg","Foreign Minister",0]],"Kyrgyzstan":[["Jeenbek Kulubaev","Foreign Minister",0]],"Australia":[["Penny Wong","Foreign Minister",0]],"Brunei":[["Hassanal Bolkiah I of Brunei","Foreign Minister",0]],"North Korea":[["Choe Son-hui","Foreign Minister",0]],"Philippines":[["Enrique Manalo","Foreign Minister",0]],"Grenada":[["Joseph Andall","Foreign Minister",0]],"Sri Lanka":[["Ali Sabry","Foreign Minister",0]],"Saint Kitts and Nevis":[["Denzil Douglas","Foreign Minister",0]],"Saint Vincent and the Grenadines":[["Keisal Peters","Foreign Minister",0]],"Slovakia":[["Juraj Blanár","Foreign Minister",0]],"Kuwait":[["Jarrah Jaber Al-Ahmad Al-Sabah","Foreign Minister",0]],"Barbados":[["Kerrie D. Symmonds","Foreign Minister",0]],"Lesotho":[["Lejone Mpotjoane","Foreign Minister",0]],"Denmark":[["Lars Løkke Rasmussen","Foreign Minister",0]],"Fiji":[["Sitiveni Rabuka","Foreign Minister",0]],"Brazil":[["Mauro Vieira","Foreign Minister",0]],"Bosnia and Herzegovina":[["Elmedin Konaković","Foreign Minister",0]],"Cyprus":[["Konstantinos Kompos","Foreign Minister",0]],"Estonia":[["Margus Tsahkna","Foreign Minister",0]],"Andorra":[["Imma Tor Faus","Foreign Minister",0]],"Turkey":[["Hakan Fidan","Foreign Minister",1]],"Greece":[["Giórgos Gerapetrítis","Foreign Minister",0]],"China":[["Wang Yi","Foreign Minister",0]],"Niger":[["Yaou Sangaré Bakary","Foreign Minister",0]],"Nigeria":[["Yusuf Tuggar","Foreign Minister",0]],"Norway":[["Espen Barth Eide","Foreign Minister",0]],"Eswatini":[["Pholile Dlamini","Foreign Minister",0]],"Bolivia":[["Celinda Sosa","Foreign Minister",0]],"Malaysia":[["Mohamad Hasan","Foreign Minister",0]],"Poland":[["Radosław Sikorski","Foreign Minister",0]],"Burkina Faso":[["Karamoko Jean-Marie Traoré","Foreign Minister",0]],"Belize":[["Francis Fonseca","Foreign Minister",0]],"Pakistan":[["Ishaq Dar","Foreign Minister",0]],"Portugal":[["Paulo Rangel","Foreign Minister",0]],"Senegal":[["Yassine Fall","Foreign Minister",0]],"Iceland":[["Þórdís Kolbrún R. Gylfadóttir","Foreign Minister",0]],"Belarus":[["Maxim Ryzhankow","Foreign Minister",0]],"Iran":[["Abbas Araghchi","Foreign Minister",1]],"Ukraine":[["Andrii Sybiha","Foreign Minister",0]],"Mexico":[["Juan Ramón de la Fuente","Foreign Minister",0]],"Argentina":[["Gerardo Werthein","Foreign Minister",0]],"Georgia":[["Maka Bochorishvili","Foreign Minister",0]],"Lithuania":[["Kęstutis Budrys","Foreign Minister",0]],"Syria":[["Asaad al-Shaibani","Foreign Minister",0]],"Ghana":[["Samuel Okudzeto Ablakwa","Foreign Minister",0]],"Ireland":[["Simon Harris","Foreign Minister",0]],"Belgium":[["Maxime Prévot","Foreign Minister",0]],"Chad":[["Abdoulaye Sabre Fadoul","Foreign Minister",0]],"Lebanon":[["Youssef Rajji","Foreign Minister",0]],"Austria":[["Beate Meinl-Reisinger","Foreign Minister",0]],"Djibouti":[["Abdoulkader Houssein Omar","Foreign Minister",0]],"Somalia":[["Abdisalam Abdi Ali","Foreign Minister",0]],"Palestine":[["Varsen Aghabekian","Foreign Minister",0]],"Thailand":[["Sihasak Phuangketkeow","Foreign Minister",0]],"Moldova":[["Mihai Popșoi","Foreign Minister",0]],"Czechia":[["Petr Macinka","Foreign Minister",0]],"Gabon":[["Marie-Édith Tassyla-Ye-Doumbeneny","Foreign Minister",0]],"Albania":[["Ferit Hoxha","Foreign Minister",0]],"Chile":[["Francisco Pérez Mackenna","Foreign Minister",0]],"Nepal":[["Shisir Khanal","Foreign Minister",0]],"South Sudan":[["James Pitia Morgan","Foreign Minister",0]],"Bulgaria":[["Velislava N Petrova","Foreign Minister",0]],"Hungary":[["Anita Orbán","Foreign Minister",0]],"Peru":[["Carlos Espá","Foreign Minister",0]],"Colombia":[["Omar Bula","Foreign Minister",0]],"Dominican Republic":[["Ito Bisonó","Foreign Minister",0]],"Kazakhstan":[["Mukhtar Tleuberdi","Foreign Minister",0]],"Zambia":[["Mulambo Hamakuni Haimbe","Foreign Minister",0]],"Romania":[["Dan Neculăescu","Foreign Minister",0]],"Sweden":[["Ebba Busch","Foreign Minister",0]],"Israel":[["Yair Lapid","Foreign Minister",1]],"Yemen":[["Afrah al-Zouba","Foreign Minister",0]]
+};
+function openCountry(country){
+  const lead=data.filter(d=>d[1]===country);
+  const others=(FIGURES[country]||[]).map(([n,r,ok])=>`<li><span class="title">${r}</span><br>${n}${ok?"":' <span class="note">(not checked)</span>'}</li>`).join("");
+  $("sheet").innerHTML=`<form method="dialog"><button>Close</button></form><h3>${lead[0][0]} ${country}</h3>${lead.map(person).join("")}<h4>Other prominent figures</h4>${others?`<ul>${others}</ul>`:'<p class="note">None added for this country yet.</p>'}`;
+  $("sheet").showModal();
+}
+// Countries where the name did not match Wikidata on 30 December 2026.
+const CHECK=["Guinea-Bissau","Mauritius","Nepal","Serbia","Samoa","Solomon Islands","Tuvalu","Vanuatu"];
+const person=([,country,name,role,s,place,next])=>`<div class="person" style="--c:var(${C[s]})"><div class="title">${role}</div><h2>${name}${CHECK.includes(country)?' <span class="note">(name not confirmed)</span>':""}</h2><div class="where ${s}">${s==="away"?place:s==="transit"?"To "+place:s==="unk"?"—":L[s]}</div>${next?`<div class="note">Announced trip: ${next}</div>`:""}</div>`;
+const card=people=>{const [flag,country]=people[0];return `<article><div class="band"><div class="flag" role="img" aria-label="Flag of ${country}">${flag}</div><button class="country" data-c="${country}">${country} ›</button></div>${people.map(person).join("")}</article>`};
+let f="all";
+const $=id=>document.getElementById(id);
+const plain=s=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+for(const k in L){const b=document.createElement("button");const n=k==="all"?data.length:data.filter(d=>d[4]===k).length;b.textContent=`${L[k]} (${n})`;b.dataset.k=k;b.onclick=()=>{f=k;draw()};$("filters").append(b)}
+function draw(){
+  const q=plain($("q").value);
+  const rows=data.filter(d=>(f==="all"||d[4]===f)&&plain(d[1]+" "+d[2]+" "+d[3]).includes(q));
+  for(const b of $("filters").children)b.setAttribute("aria-pressed",b.dataset.k===f);
+  $("count").textContent=rows.length?`Showing ${rows.length}`:"No one matches that search.";
+  $("list").innerHTML=Object.entries(REGIONS).map(([region,countries])=>{
+    const r=rows.filter(d=>countries.includes(d[1])).sort((x,y)=>x[1].localeCompare(y[1]));
+    return r.length?`<section><h3>${region} (${r.length})</h3><div class="grid">${Object.values(Object.groupBy(r,d=>d[1])).map(card).join("")}</div></section>`:"";
+  }).join("");
+}
+$("list").onclick=e=>{const b=e.target.closest(".country");if(b)openCountry(b.dataset.c)};
+const movers=data.filter(d=>d[4]==="away"||d[4]==="transit");
+$("movers").innerHTML=`<h3>Today's movers</h3>`+(movers.length?`<ul>${movers.map(([flag,country,name,role,s,place])=>`<li>${flag} <strong>${name}</strong>, ${role} of ${country} <span class="away">${s==="transit"?"to ":"in "}${place}</span></li>`).join("")}</ul>`:'<p class="note">No one is reported abroad.</p>');
+$("q").oninput=draw;
+draw();
+// Reload hourly so an open page picks up the daily update, unless someone is using it.
+setInterval(()=>{if(!$("sheet").open&&!$("q").value&&f==="all")location.reload()},36e5);
+</script>
+</body>
+</html>

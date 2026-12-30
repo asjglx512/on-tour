@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On Tour: disclaimer and sources</title>
+<style>
+:root{--bg:#f7f4ec;--ink:#141210;--mute:#5f5a52;--rule:#141210;--hair:#c9c2b3;--red:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#141210;--ink:#eee9df;--mute:#a49e92;--rule:#eee9df;--hair:#3b362f;--red:#ff6b5e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Iowan Old Style",Palatino,Georgia,serif}
+header,main{max-width:1040px;margin:auto;padding:0 24px}
+header{padding-top:28px}
+header>div{border-top:6px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px 0 14px}
+h1{margin:0;font:700 clamp(56px,13vw,132px)/.92 "Gill Sans","Gill Sans MT",sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+header p{margin:10px 0 0;font-style:italic;max-width:640px}
+.bar{display:flex;flex-wrap:wrap;gap:4px 22px;margin:14px 0}
+button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:4px 0}
+button{cursor:pointer;border-bottom:3px solid transparent}
+button[aria-pressed=true]{border-color:var(--red)}
+input{flex:1;min-width:200px;border-bottom:1px solid var(--rule)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+p{color:var(--mute)}
+header p{color:var(--ink)}
+#count{font-size:14px;font-style:italic}
+h3{font:700 22px/1 "Gill Sans","Gill Sans MT",sans-serif;text-transform:uppercase;letter-spacing:.14em;margin:40px 0 0;padding:0 0 8px;border-bottom:3px solid var(--rule)}
+.grid{columns:3 280px;column-gap:36px;column-rule:1px solid var(--hair)}
+article{break-inside:avoid;padding:12px 0;border-bottom:1px solid var(--hair)}
+.band{display:flex;align-items:center;gap:10px}
+.flag{font-size:30px;line-height:1}
+.country{font:700 15px/1.2 "Gill Sans","Gill Sans MT",sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.person{display:grid;grid-template-columns:1fr auto;column-gap:12px;margin-top:6px}
+.person>*{grid-column:1}
+h2{font-size:18px;font-weight:400;line-height:1.25;margin:0}
+.title{font:700 13px/1.3 "Gill Sans","Gill Sans MT",sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--red)}
+.where{grid-column:2;grid-row:1/span 2;align-self:center;text-align:right;font-size:14px}
+.transit{color:var(--red);font-style:italic}
+.away{color:var(--red);font-weight:700}
+.unk{color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.person>.note{grid-column:1/-1}
+footer{margin-top:48px;border-top:6px solid var(--rule);padding-bottom:32px}
+footer h3{border:0;margin-top:14px}
+button.country{border:0;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px}
+dialog{background:var(--bg);color:var(--ink);border:0;border-top:6px solid var(--rule);width:min(520px,92vw);padding:18px 24px}
+dialog::backdrop{background:#0009}
+dialog form{float:right}
+dialog h4{margin:22px 0 4px;padding-bottom:6px;border-bottom:3px solid var(--rule);text-transform:uppercase;letter-spacing:.1em}
+dialog ul{list-style:none;margin:0;padding:0}
+dialog li{padding:8px 0;border-bottom:1px solid var(--hair)}
+#movers ul{list-style:none;margin:0;padding:0}
+#movers li{padding:7px 0;border-bottom:1px solid var(--hair)}
+#movers .away{float:right;padding-left:12px}
+a{color:inherit;text-underline-offset:3px}
+h1{font-size:clamp(36px,8vw,72px)}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Disclaimer and sources</h1>
+<p><a href="index.html">‹ Back to On Tour</a></p>
+</div></header>
+<main>
+<footer class="note">
+<p>This page is for general interest only and is not an official record. It is compiled and published automatically by an AI model, without a person checking each update. It may be incomplete, out of date or wrong. Check official sources before relying on it.</p>
+<p>Sources: public reporting from government and royal announcements, foreign ministries, state news agencies, news organisations and Wikipedia. Those used include ABC News (Australia), Al Arabiya, Demócrata, The Hans India and France 24. The daily check also looks to BBC News, Sky News, The Guardian, The Independent, Reuters, GOV.UK and the Court Circular, and may use others. No flight-tracking data has been used so far.</p>
+<p>"At home" and "Abroad" reflect what was reported, and a person may have moved since. "Not reported" does not mean at home. Many office holders have not been checked against a current source.</p>
+</footer>
+</main>
+</body>
+</html>
