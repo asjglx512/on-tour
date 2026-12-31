@@ -48,9 +48,9 @@ dialog form{float:right}
 dialog h4{margin:22px 0 4px;padding-bottom:6px;border-bottom:3px solid var(--rule);text-transform:uppercase;letter-spacing:.1em}
 dialog ul{list-style:none;margin:0;padding:0}
 dialog li{padding:8px 0;border-bottom:1px solid var(--hair)}
-#movers ul{list-style:none;margin:0;padding:0}
-#movers li{padding:7px 0;border-bottom:1px solid var(--hair)}
-#movers .away{float:right;padding-left:12px}
+#trips ul,#movers ul{list-style:none;margin:0;padding:0}
+#trips li,#movers li{padding:7px 0;border-bottom:1px solid var(--hair)}
+#trips .away,#movers .away{float:right;padding-left:12px}
 footer a{color:inherit;text-underline-offset:3px}
 .src{font-size:12px;font-style:italic;font-weight:400;color:var(--mute);max-width:130px;margin-left:auto}
 </style>
@@ -62,6 +62,7 @@ footer a{color:inherit;text-underline-offset:3px}
 </div></header>
 <main>
 <section id="movers"></section>
+<section id="trips"></section>
 <div class="bar" id="filters"></div>
 <div class="bar"><input id="q" type="search" placeholder="Search by name or country" aria-label="Search"></div>
 <p id="count" aria-live="polite"></p>
@@ -315,6 +316,8 @@ function draw(){
   }).join("");
 }
 $("list").onclick=e=>{const b=e.target.closest(".country");if(b)openCountry(b.dataset.c)};
+const trips=data.filter(d=>d[6]);
+$("trips").innerHTML=trips.length?`<h3>Announced trips</h3><ul>${trips.map(([flag,country,name,role,,,next])=>`<li>${flag} <strong>${name}</strong>, ${role} of ${country} <span class="away">to ${next}</span></li>`).join("")}</ul>`:"";
 const movers=data.filter(d=>d[4]==="away"||d[4]==="transit");
 $("movers").innerHTML=`<h3>Today's movers</h3>`+(movers.length?`<ul>${movers.map(([flag,country,name,role,s,place])=>`<li>${flag} <strong>${name}</strong>, ${role} of ${country} <span class="away">${s==="transit"?"to ":"in "}${place}</span></li>`).join("")}</ul>`:'<p class="note">No one is reported abroad.</p>');
 $("q").oninput=draw;
