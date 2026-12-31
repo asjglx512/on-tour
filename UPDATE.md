@@ -4,7 +4,13 @@ Update `index.html`, the "On Tour" page. This is a just-for-fun project, so keep
 
 Each row of the `data` array is [flag, country, name, role, status, place, next]. status is "home", "away", "transit" or "unk". place is the country travelled to, for "away" and "transit". next is optional: the country of an officially announced future foreign trip. Use "" for place when a row has next but no place. Keep one row per line as valid JSON. FIGURES lists other prominent politicians per country as [name, role, checked]. CHECK lists countries whose leader name is unconfirmed.
 
-newspapers.md lists English-language outlets by country. Use it: for the day's region, search the outlets listed for each of its countries, and use the listed outlet for any other country you are checking. State-run outlets are fine for where their own leader is, but look for a second source on contested claims.
+newspapers.md lists English-language outlets by country. Searching them is required, not optional:
+
+- For every country in the day's region that has outlets listed, run at least one web search limited to those outlets, using the search tool's allowed_domains with their website domains. Ask about that country's leader and foreign minister: where they are today and any announced foreign trip. One search per country; don't bundle countries together.
+- If a domain-limited search returns nothing from today or yesterday, don't infer anything from that.
+- For a country outside the region whose status you are about to set, search its listed outlet the same way.
+- State-run outlets are fine for where their own leader is, but look for a second source on contested claims.
+- End your summary with the number of countries in the region, how many you searched, how many returned something from today or yesterday, and which were not searched and why.
 
 Each run:
 1. Sweep official government and royal announcements and news agencies for today's and yesterday's foreign visits, summits, elections, reshuffles and leadership changes.
