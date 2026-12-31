@@ -321,7 +321,8 @@ const nice=iso=>new Date(iso+"T12:00:00Z").toLocaleDateString("en-GB",{day:"nume
 let viewing="";
 try{
   const days=await (await fetch("history/dates.json",{cache:"no-store"})).json();
-  $("day").min=days[0];$("day").max=days[days.length-1];$("day").value=days[days.length-1];
+  const past=await (await fetch("history/reconstructed.json",{cache:"no-store"})).json();
+  $("day").min=past.from;$("day").max=days[days.length-1];$("day").value=days[days.length-1];
   if(asked){
     if(days.includes(asked)){
       const r=await (await fetch(`history/${asked}.json`,{cache:"no-store"})).json();
@@ -331,6 +332,17 @@ try{
       viewing=asked;$("day").value=asked;
       document.querySelector("header strong").textContent=nice(asked);
       say(`You're viewing the page as saved on ${nice(asked)}. Past days are not corrected.`);
+    }else if(asked>=past.from&&asked<=past.to){
+      const rows=past.people.filter(p=>(!p.from||asked>=p.from)&&(!p.to||asked<=p.to)).map(p=>{
+        const places=[...new Set(p.trips.filter(t=>t[1]<=asked&&asked<=t[2]).map(t=>t[0]))];
+        return places.length?[p.flag,p.country,p.name,p.role,"away",places.join(", ")]:[p.flag,p.country,p.name,p.role,"unk"];
+      });
+      data.splice(0,data.length,...rows);
+      CHECK.splice(0,CHECK.length);
+      for(const target of [FIGURES,SOURCES,WHEN])for(const k in target)delete target[k];
+      viewing=asked;$("day").value=asked;
+      document.querySelector("header strong").textContent=nice(asked);
+      say(`Reconstructed on ${past.made} from published trip lists, not recorded on the day. Foreign trips only, for G20 leaders and the UK, and not checked trip by trip. "Not reported" does not mean at home.`);
     }else say(`There is no record for that date. Showing ${latest}.`);
   }
 }catch(e){$("daybar").hidden=!asked;if(asked)say(`Past days could not be loaded. Showing ${latest}.`)}
