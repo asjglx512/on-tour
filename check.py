@@ -20,6 +20,12 @@ live = {r[1] + "|" + r[3] for r in rows if r[4] != "unk"}
 assert set(sources) <= live, "source listed for someone not reported"
 for name in sources.values():
     assert len(name) <= 60 and not re.search(r"https?:|www\.|/|<", name), name
+block = s[s.index("const WHEN=") + len("const WHEN="):]
+when = json.loads(block[:block.index(";\n")])
+trips = {r[1] + "|" + r[3] for r in rows if len(r) > 6}
+assert set(when) <= trips, "month listed without an announced trip"
+for month in when.values():
+    assert re.fullmatch(r"(January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d", month), month
 script = s[s.index("<script>") + 8:s.index("</script>")]
 if shutil.which("node"):
     subprocess.run(["node", "--check", "-"], input=script, text=True, check=True)
