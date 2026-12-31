@@ -21,6 +21,7 @@ def read(path):
         "check": block("CHECK", "];"),
         "sources": block("SOURCES", "};") or {},
         "when": block("WHEN", "};") or {},
+        "others": block("OTHERS", "\n];") or [],
     }
 
 
