@@ -64,7 +64,7 @@ footer a{color:inherit;text-underline-offset:3px}
 <body>
 <header><div>
 <h1>On Tour</h1>
-<p>World leaders' whereabouts from public reporting, as of <strong>31 December 2026</strong>. Updated daily. Unofficial, compiled by AI and not checked by a person, so it may be wrong.</p>
+<p>As of <strong>31 December 2026</strong></p>
 </div></header>
 <main>
 <div class="bar" id="daybar"><label for="day">Show the page on</label> <input id="day" type="date"></div>
@@ -74,7 +74,6 @@ footer a{color:inherit;text-underline-offset:3px}
 <div class="bar" id="filters"></div>
 <div class="bar"><input id="q" type="search" placeholder="Search by name or country" aria-label="Search"></div>
 <p id="count" aria-live="polite"></p>
-<p class="note">A dash means nothing has been reported.</p>
 <div id="list"></div>
 <footer class="note">
 <p><a href="sources.html">Disclaimer and sources</a></p>
@@ -360,7 +359,7 @@ function draw(){
   const q=plain($("q").value);
   const rows=data.filter(d=>(f==="all"||d[4]===f)&&plain(d[1]+" "+d[2]+" "+d[3]).includes(q));
   for(const b of $("filters").children)b.setAttribute("aria-pressed",b.dataset.k===f);
-  $("count").textContent=rows.length?`Showing ${rows.length}`:"No one matches that search.";
+  $("count").textContent=rows.length?"":"No one matches that search.";
   $("list").innerHTML=Object.entries(REGIONS).map(([region,countries])=>{
     const r=rows.filter(d=>countries.includes(d[1])).sort((x,y)=>x[1].localeCompare(y[1]));
     return r.length?`<section><h3>${region} (${r.length})</h3><div class="grid">${Object.values(Object.groupBy(r,d=>d[1])).map(card).join("")}</div></section>`:"";

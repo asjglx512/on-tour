@@ -13,7 +13,7 @@ def read(path):
         return json.loads(s[i:s.index(end, i) + len(end) - 1])
 
     rows = s[s.index("const data=[") + len("const data=["):s.index("\n];")].strip().split("\n")
-    shown = re.search(r"as of <strong>([^<]+)</strong>", s).group(1)
+    shown = re.search(r"[Aa]s of <strong>([^<]+)</strong>", s).group(1)
     return {
         "date": datetime.datetime.strptime(shown, "%d %B %Y").date().isoformat(),
         "data": [json.loads(line.rstrip(",")) for line in rows],
