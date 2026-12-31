@@ -4,6 +4,8 @@ Update `index.html`, the "On Tour" page. This is a just-for-fun project, so keep
 
 Each row of the `data` array is [flag, country, name, role, status, place, next]. status is "home", "away", "transit" or "unk". place is the country travelled to, for "away" and "transit". next is optional: the country of an officially announced future foreign trip. Use "" for place when a row has next but no place. Keep one row per line as valid JSON. FIGURES lists other prominent politicians per country as [name, role, checked]. CHECK lists countries whose leader name is unconfirmed.
 
+newspapers.md lists English-language outlets by country. Use it: for the day's region, search the outlets listed for each of its countries, and use the listed outlet for any other country you are checking. State-run outlets are fine for where their own leader is, but look for a second source on contested claims.
+
 Each run:
 1. Sweep official government and royal announcements and news agencies for today's and yesterday's foreign visits, summits, elections, reshuffles and leadership changes.
 2. Check major leaders (G20, UK, anyone shown as away) and one region's leaders: Monday Africa, Tuesday Asia, Wednesday Middle East, Thursday Europe, Friday North America, Saturday South America, Sunday Oceania. Confirm that region's names and FIGURES, using Wikidata as a cross-check, and remove a country from CHECK once an official source confirms its leader.
