@@ -26,6 +26,11 @@ trips = {r[1] + "|" + r[3] for r in rows if len(r) > 6}
 assert set(when) <= trips, "month listed without an announced trip"
 for month in when.values():
     assert re.fullmatch(r"(January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d", month), month
+import snapshot
+record = snapshot.read("index.html")
+saved = json.load(open("history/%s.json" % record["date"], encoding="utf-8"))
+assert saved == record, "run python3 snapshot.py before check.py"
+assert record["date"] in json.load(open("history/dates.json"))
 script = s[s.index("<script>") + 8:s.index("</script>")]
 if shutil.which("node"):
     subprocess.run(["node", "--check", "-"], input=script, text=True, check=True)

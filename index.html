@@ -53,6 +53,10 @@ dialog li{padding:8px 0;border-bottom:1px solid var(--hair)}
 #trips .away,#movers .away{float:right;padding-left:12px}
 footer a{color:inherit;text-underline-offset:3px}
 .src{font-size:12px;font-style:italic;font-weight:400;color:var(--mute);max-width:130px;margin-left:auto}
+#daybar{align-items:baseline;gap:10px}
+#day{flex:0 0 auto;min-width:0;border-bottom:1px solid var(--rule)}
+#past{border-top:3px solid var(--red);border-bottom:3px solid var(--red)}
+#past a{color:inherit}
 </style>
 </head>
 <body>
@@ -61,6 +65,8 @@ footer a{color:inherit;text-underline-offset:3px}
 <p>World leaders' whereabouts from public reporting, as of <strong>31 December 2026</strong>. Updated daily. Unofficial, compiled by AI and not checked by a person, so it may be wrong.</p>
 </div></header>
 <main>
+<div class="bar" id="daybar"><label for="day">Show the page on</label> <input id="day" type="date"></div>
+<div id="past" hidden><p><strong id="pasttext" role="status"></strong> <a href="./">Back to the latest</a></p></div>
 <section id="movers"></section>
 <section id="trips"></section>
 <div class="bar" id="filters"></div>
@@ -306,6 +312,29 @@ const card=people=>{const [flag,country]=people[0];return `<article><div class="
 let f="all";
 const $=id=>document.getElementById(id);
 const plain=s=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+(async()=>{
+// ?date=YYYY-MM-DD shows the saved record for that day.
+const latest=document.querySelector("header strong").textContent;
+const asked=new URLSearchParams(location.search).get("date");
+const say=text=>{$("past").hidden=false;$("pasttext").textContent=text};
+const nice=iso=>new Date(iso+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+let viewing="";
+try{
+  const days=await (await fetch("history/dates.json",{cache:"no-store"})).json();
+  $("day").min=days[0];$("day").max=days[days.length-1];$("day").value=days[days.length-1];
+  if(asked){
+    if(days.includes(asked)){
+      const r=await (await fetch(`history/${asked}.json`,{cache:"no-store"})).json();
+      data.splice(0,data.length,...r.data);
+      CHECK.splice(0,CHECK.length,...r.check);
+      for(const [target,source] of [[FIGURES,r.figures],[SOURCES,r.sources],[WHEN,r.when]]){for(const k in target)delete target[k];Object.assign(target,source)}
+      viewing=asked;$("day").value=asked;
+      document.querySelector("header strong").textContent=nice(asked);
+      say(`You're viewing the page as saved on ${nice(asked)}. Past days are not corrected.`);
+    }else say(`There is no record for that date. Showing ${latest}.`);
+  }
+}catch(e){$("daybar").hidden=!asked;if(asked)say(`Past days could not be loaded. Showing ${latest}.`)}
+$("day").onchange=()=>{const d=$("day").value;if(d)location.search=d===$("day").max?"":"?date="+d};
 for(const k in L){const b=document.createElement("button");const n=k==="all"?data.length:data.filter(d=>d[4]===k).length;b.textContent=`${L[k]} (${n})`;b.dataset.k=k;b.onclick=()=>{f=k;draw()};$("filters").append(b)}
 function draw(){
   const q=plain($("q").value);
@@ -321,11 +350,12 @@ $("list").onclick=e=>{const b=e.target.closest(".country");if(b)openCountry(b.da
 const trips=data.filter(d=>d[6]);
 $("trips").innerHTML=trips.length?`<h3>Announced trips</h3><ul>${trips.map(([flag,country,name,role,,,next])=>`<li>${flag} <strong>${name}</strong>, ${role} of ${country} <span class="away">to ${next}${WHEN[country+"|"+role]?", "+WHEN[country+"|"+role]:""}</span></li>`).join("")}</ul>`:"";
 const movers=data.filter(d=>d[4]==="away"||d[4]==="transit");
-$("movers").innerHTML=`<h3>Today's movers</h3>`+(movers.length?`<ul>${movers.map(([flag,country,name,role,s,place])=>`<li>${flag} <strong>${name}</strong>, ${role} of ${country} <span class="away">${s==="transit"?"to ":"in "}${place}</span></li>`).join("")}</ul>`:'<p class="note">No one is reported abroad.</p>');
+$("movers").innerHTML=`<h3>${viewing?"Movers that day":"Today's movers"}</h3>`+(movers.length?`<ul>${movers.map(([flag,country,name,role,s,place])=>`<li>${flag} <strong>${name}</strong>, ${role} of ${country} <span class="away">${s==="transit"?"to ":"in "}${place}</span></li>`).join("")}</ul>`:'<p class="note">No one is reported abroad.</p>');
 $("q").oninput=draw;
 draw();
 // Reload hourly so an open page picks up the daily update, unless someone is using it.
 setInterval(()=>{if(!$("sheet").open&&!$("q").value&&f==="all")location.reload()},36e5);
+})();
 </script>
 </body>
 </html>
